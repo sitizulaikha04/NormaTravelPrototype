@@ -1,0 +1,34 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<style>
+    body { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; color: #132b4f; }
+    .nt-navbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 12px 0; }
+    .nt-logo-box { width: 34px; height: 34px; background: #132b4f; color: #fff; font-weight: 800;
+        border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; margin-right: 10px; }
+    .nt-nav-link { color: #334155; font-weight: 500; padding: 6px 14px; border-radius: 8px; text-decoration: none; font-size: 14px; }
+    .nt-nav-link.active, .nt-nav-link:hover { background: #e6f4f1; color: #0f766e; }
+    .nt-btn-navy { background: #132b4f; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 600; font-size: 14px; }
+    .nt-btn-navy:hover { background: #0f2342; color: #fff; }
+    .nt-badge-avail { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .nt-badge-pending { background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .nt-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; }
+    .nt-subtitle { color: #0d9488; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+</style>
+<nav class="nt-navbar mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="list" class="d-flex align-items-center text-decoration-none text-dark fw-bold fs-5">
+            <span class="nt-logo-box">H</span> Norma Travel &amp; Tours
+        </a>
+        <div class="d-flex gap-2">
+            <a href="list" class="nt-nav-link">Fleet &amp; Tours (Admin)</a>
+            <a href="portal?action=catalog" class="nt-nav-link">Browse Fleet</a>
+            <a href="portal?action=tours" class="nt-nav-link">Tour Packages</a>
+            <a href="portal?action=bookings" class="nt-nav-link">My Bookings</a>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-secondary">BM</button>
+                <button class="btn nt-btn-navy">EN</button>
+            </div>
+        </div>
+    </div>
+</nav>

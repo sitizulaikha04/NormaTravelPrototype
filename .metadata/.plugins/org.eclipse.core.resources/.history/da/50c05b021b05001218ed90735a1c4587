@@ -1,0 +1,113 @@
+package com.normatravel.servlet;
+
+import com.normatravel.dao.*;
+import com.normatravel.model.*;
+import javax.servlet.*;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.*;
+import java.io.IOException;
+import java.sql.SQLException;
+
+@WebServlet("/portal")
+public class PortalServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+    private VehicleDAO vehicleDAO = new VehicleDAO();
+    private TourPackageDAO tourDAO = new TourPackageDAO();
+    private BookingDAO bookingDAO = new BookingDAO();
+
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        doGet(req, res);
+    }
+
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        // Semakan login (Authorization)
+        HttpSession session = req.getSession(false);
+        if (session == null || session.getAttribute("currentUser") == null) {
+            res.sendRedirect("login.jsp");
+            return;
+        }
+
+        User currentUser = (User) session.getAttribute("currentUser");
+        String action = req.getParameter("action");
+        if (action == null) action = "catalog";
+
+        try {
+            switch (action) {
+                case "tours":
+                    req.setAttribute("listTour", tourDAO.getAllTours());
+                    req.getRequestDispatcher("tour-catalog.jsp").forward(req, res);
+                    break;
+                case "bookings":
+                    req.setAttribute("listBooking", bookingDAO.getAllBookings());
+                    req.getRequestDispatcher("my-bookings.jsp").forward(req, res);
+                    break;
+                case "createBooking":
+                    createBooking(req, res, currentUser);
+                    break;
+                case "cancelBooking":
+                    bookingDAO.updateStatus(Integer.parseInt(req.getParameter("id")), "Cancelled");
+                    res.sendRedirect("portal?action=bookings");
+                    break;
+                case "deleteBooking":
+                    bookingDAO.deleteBooking(Integer.parseInt(req.getParameter("id")));
+                    res.sendRedirect("portal?action=bookings");
+                    break;
+                case "addTour":
+                    if (!"admin".equals(currentUser.getRole())) {
+                        res.sendRedirect("portal?action=tours");
+                        return;
+                    }
+                    TourPackage t = new TourPackage(
+                        0,
+                        req.getParameter("title"),
+                        req.getParameter("destination"),
+                        req.getParameter("duration"),
+                        Double.parseDouble(req.getParameter("pricePerPax")),
+                        "Available"
+                    );
+                    tourDAO.insertTour(t);
+                    res.sendRedirect("portal?action=tours");
+                    break;
+                case "deleteTour":
+                    if (!"admin".equals(currentUser.getRole())) {
+                        res.sendRedirect("portal?action=tours");
+                        return;
+                    }
+                    tourDAO.deleteTour(Integer.parseInt(req.getParameter("id")));
+                    res.sendRedirect("portal?action=tours");
+                    break;
+                default: // catalog (Vehicle Rental - UI-05)
+                    req.setAttribute("listVehicle", vehicleDAO.getAllVehicles());
+                    req.getRequestDispatcher("vehicle-catalog.jsp").forward(req, res);
+                    break;
+            }
+        } catch (SQLException e) {
+            throw new ServletException(e);
+        }
+    }
+
+    private void createBooking(HttpServletRequest req, HttpServletResponse res, User currentUser)
+            throws SQLException, IOException {
+        String ref = "NR-" + (int)(Math.random() * 9000 + 1000);
+        String type = req.getParameter("bookingType");
+        int itemID = Integer.parseInt(req.getParameter("itemID"));
+        String itemName = req.getParameter("itemName");
+        String plateOrDest = req.getParameter("plateOrDest");
+        String pickupLoc = req.getParameter("pickupLocation");
+        String pickupDate = req.getParameter("pickupDate");
+        String returnLoc = req.getParameter("returnLocation");
+        String returnDate = req.getParameter("returnDate");
+        int pax = Integer.parseInt(req.getParameter("pax"));
+        double price = Double.parseDouble(req.getParameter("price"));
+        double total = price * pax;
+
+        Booking b = new Booking(
+            0, ref, type, itemID, itemName, plateOrDest,
+            currentUser.getFullName(),
+            pickupLoc, pickupDate, returnLoc, returnDate,
+            pax, total, "Pending"
+        );
+        bookingDAO.insertBooking(b);
+        res.sendRedirect("portal?action=bookings");
+    }
+}

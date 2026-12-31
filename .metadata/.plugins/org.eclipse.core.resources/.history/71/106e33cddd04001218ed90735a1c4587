@@ -1,0 +1,5 @@
+package com.normatravel.util;
+
+public class DBConnection {
+
+}
